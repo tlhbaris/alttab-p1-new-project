@@ -5,8 +5,12 @@ import { validAttendee, validEvent } from "./helpers";
 
 const CAPACITY_ERROR = "Kontenjan 1 veya daha büyük bir tam sayı olmalı.";
 
+function validateTestEvent(fields: Record<string, unknown> = {}) {
+  return validateEvent({ ...validEvent, ...fields }, "2030-05-20");
+}
+
 function eventErrors(fields: Record<string, unknown>): string[] {
-  const result = validateEvent({ ...validEvent, ...fields });
+  const result = validateTestEvent(fields);
   return result.ok ? [] : result.errors;
 }
 
@@ -17,16 +21,16 @@ function registrationErrors(fields: Record<string, unknown>): string[] {
 
 describe("etkinlik doğrulama", () => {
   test("geçerli etkinlik kabul edilir", () => {
-    expect(validateEvent(validEvent)).toEqual({ ok: true, value: validEvent });
+    expect(validateTestEvent()).toEqual({ ok: true, value: validEvent });
   });
 
   test("formdan metin olarak gelen kontenjan sayıya çevrilir", () => {
-    const result = validateEvent({ ...validEvent, capacity: "25" });
+    const result = validateTestEvent({ capacity: "25" });
     expect(result).toMatchObject({ ok: true, value: { capacity: 25 } });
   });
 
   test("başlığın başındaki ve sonundaki boşluklar silinir", () => {
-    const result = validateEvent({ ...validEvent, title: "  Atölye  " });
+    const result = validateTestEvent({ title: "  Atölye  " });
     expect(result).toMatchObject({ ok: true, value: { title: "Atölye" } });
   });
 
@@ -42,6 +46,19 @@ describe("etkinlik doğrulama", () => {
     "geçersiz tarih reddedilir: %j",
     (date) => {
       expect(eventErrors({ date })).toEqual(["Geçerli bir tarih girin."]);
+    },
+  );
+
+  test("geçmiş tarih reddedilir", () => {
+    expect(eventErrors({ date: "2030-05-19" })).toEqual([
+      "Etkinlik tarihi bugünden önce olamaz.",
+    ]);
+  });
+
+  test.each(["2030-05-20", "2030-05-21"])(
+    "bugün ve gelecek tarihler kabul edilir: %s",
+    (date) => {
+      expect(eventErrors({ date })).toEqual([]);
     },
   );
 
