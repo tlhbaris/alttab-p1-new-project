@@ -40,6 +40,17 @@ describe("/api/events", () => {
     expect(await response.json()).toMatchObject(validEvent);
   });
 
+  test("POST geçmiş tarihli etkinliği kaydetmeden 400 döndürür", async () => {
+    const body = JSON.stringify({ ...validEvent, date: "2029-12-31" });
+    const response = await postEvent(postRequest(body));
+
+    expect(response.status).toBe(400);
+    expect(await response.json()).toEqual({
+      errors: ["Etkinlik tarihi bugünden önce olamaz."],
+    });
+    expect(await (await getEvents()).json()).toEqual([]);
+  });
+
   test("POST geçersiz kontenjanda 400 ve hata mesajı döndürür", async () => {
     const body = JSON.stringify({ ...validEvent, capacity: 0 });
     const response = await postEvent(postRequest(body));

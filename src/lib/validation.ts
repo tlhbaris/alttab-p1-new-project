@@ -7,7 +7,10 @@ export type RawInput = Record<string, unknown>;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-export function validateEvent(raw: RawInput): Result<EventInput> {
+export function validateEvent(
+  raw: RawInput,
+  today = new Date().toISOString().slice(0, 10),
+): Result<EventInput> {
   const title = toText(raw.title);
   const date = toText(raw.date);
   const location = toText(raw.location);
@@ -15,7 +18,11 @@ export function validateEvent(raw: RawInput): Result<EventInput> {
   const errors: string[] = [];
 
   if (title === "") errors.push("Başlık boş olamaz.");
-  if (!isValidDate(date)) errors.push("Geçerli bir tarih girin.");
+  if (!isValidDate(date)) {
+    errors.push("Geçerli bir tarih girin.");
+  } else if (date < today) {
+    errors.push("Etkinlik tarihi bugünden önce olamaz.");
+  }
   if (location === "") errors.push("Yer boş olamaz.");
   if (!Number.isSafeInteger(capacity) || capacity < 1) {
     errors.push("Kontenjan 1 veya daha büyük bir tam sayı olmalı.");
