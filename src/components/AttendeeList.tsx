@@ -40,7 +40,7 @@ export function AttendeeList({
 
 function CheckInCell({ registration }: { registration: Registration }) {
   const { id, eventId, checkedInAt } = registration;
-  if (checkedInAt) return formatTime(checkedInAt);
+  if (checkedInAt) return <>Check-in: {formatTime(checkedInAt)}</>;
 
   return (
     <form action={checkInAction.bind(null, eventId, id)}>

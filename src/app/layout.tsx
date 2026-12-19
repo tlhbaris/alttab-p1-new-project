@@ -15,10 +15,26 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <header className="site-header">
           <Link href="/" className="site-title">
+            <svg
+              aria-hidden="true"
+              width="34"
+              height="34"
+              viewBox="0 0 32 32"
+              fill="none"
+            >
+              <rect width="32" height="32" rx="9" fill="var(--primary)" />
+              <path
+                d="M8 11h16v13H8zM12 8v5m8-5v5m-8 5 3 3 5-5"
+                stroke="white"
+                strokeWidth="2"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            </svg>
             Etkinlik Kayıt
           </Link>
           <Link href="/events/new" className="button">
-            Yeni etkinlik
+            <span aria-hidden="true">+</span> Yeni etkinlik
           </Link>
         </header>
         <main>{children}</main>
